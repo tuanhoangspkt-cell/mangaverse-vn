@@ -217,3 +217,102 @@ html:not(.dark) .skeleton {
 .toast-enter {
   animation: toast-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
+
+/* ==========================================================================
+   3D BOOK PAGE-FLIP ANIMATION (MỞ SÁCH 2 TRANG & LẬT TỪNG TRANG)
+   ========================================================================== */
+.book-spread-stage {
+  perspective: 2200px;
+  transform-style: preserve-3d;
+}
+
+.book-spread-container {
+  position: relative;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.75),
+    -6px 0 0 -2px #1e293b,
+    6px 0 0 -2px #1e293b,
+    -11px 0 0 -4px #0f172a,
+    11px 0 0 -4px #0f172a;
+}
+
+@keyframes bookFlipFromRight {
+  0% {
+    transform: rotateY(-88deg) scale(0.97);
+    filter: brightness(0.65);
+    box-shadow: -28px 0 45px rgba(0, 0, 0, 0.75);
+  }
+  50% {
+    transform: rotateY(-32deg) scale(1.015);
+    filter: brightness(0.9);
+    box-shadow: -14px 0 28px rgba(0, 0, 0, 0.45);
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+    filter: brightness(1);
+    box-shadow: none;
+  }
+}
+
+@keyframes bookFlipFromLeft {
+  0% {
+    transform: rotateY(88deg) scale(0.97);
+    filter: brightness(0.65);
+    box-shadow: 28px 0 45px rgba(0, 0, 0, 0.75);
+  }
+  50% {
+    transform: rotateY(32deg) scale(1.015);
+    filter: brightness(0.9);
+    box-shadow: 14px 0 28px rgba(0, 0, 0, 0.45);
+  }
+  100% {
+    transform: rotateY(0deg) scale(1);
+    filter: brightness(1);
+    box-shadow: none;
+  }
+}
+
+@keyframes singleFlipNext {
+  0% {
+    opacity: 0.45;
+    transform: perspective(1800px) rotateY(-28deg) translateX(28px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+@keyframes singleFlipPrev {
+  0% {
+    opacity: 0.45;
+    transform: perspective(1800px) rotateY(28deg) translateX(-28px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1800px) rotateY(0deg) translateX(0) scale(1);
+  }
+}
+
+.flip-leaf-left {
+  transform-origin: right center;
+  backface-visibility: hidden;
+  animation: bookFlipFromRight 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.flip-leaf-right {
+  transform-origin: left center;
+  backface-visibility: hidden;
+  animation: bookFlipFromLeft 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.flip-single-next {
+  transform-origin: left center;
+  animation: singleFlipNext 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.flip-single-prev {
+  transform-origin: right center;
+  animation: singleFlipPrev 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

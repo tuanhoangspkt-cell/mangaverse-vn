@@ -3316,10 +3316,20 @@ class MangaVerseApp {
             ? 'box-shadow: inset -18px 0 28px -14px rgba(0,0,0,0.65);'
             : 'box-shadow: inset 18px 0 28px -14px rgba(0,0,0,0.65);';
         const clickDelta = side === 'left' ? (isRtl ? 2 : -2) : (isRtl ? -2 : 2);
+        let flipAnimClass = '';
+        if (this.lastPageFlipDir) {
+          if (isRtl) {
+            if (this.lastPageFlipDir === 'next' && side === 'left') flipAnimClass = 'flip-leaf-left';
+            if (this.lastPageFlipDir === 'prev' && side === 'right') flipAnimClass = 'flip-leaf-right';
+          } else {
+            if (this.lastPageFlipDir === 'next' && side === 'right') flipAnimClass = 'flip-leaf-right';
+            if (this.lastPageFlipDir === 'prev' && side === 'left') flipAnimClass = 'flip-leaf-left';
+          }
+        }
 
         return `
           <div
-            class="reader-page-wrapper relative bg-[#0b101d] flex flex-col items-center justify-center overflow-hidden min-h-[420px]"
+            class="reader-page-wrapper ${flipAnimClass} relative bg-[#0b101d] flex flex-col items-center justify-center overflow-hidden min-h-[420px]"
             style="${spineShadow}"
             data-page-index="${pIdx + 1}"
           >
@@ -3393,12 +3403,16 @@ class MangaVerseApp {
           </div>
 
           <!-- Open Book 2-Page Spread Container -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-0 rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl bg-[#070b14]">
-            ${renderBookSlot(leftSlot, 'left')}
-            ${renderBookSlot(rightSlot, 'right')}
+          <div class="book-spread-stage">
+            <div class="book-spread-container grid grid-cols-1 md:grid-cols-2 gap-0 rounded-2xl overflow-hidden border-2 border-slate-800 bg-[#070b14]">
+              ${renderBookSlot(leftSlot, 'left')}
+              ${renderBookSlot(rightSlot, 'right')}
+            </div>
           </div>
         </div>
       `;
+
+      this.lastPageFlipDir = '';
 
       this.initDrmCanvases();
       [leftSlot, rightSlot].forEach((slot) => {
@@ -3419,6 +3433,14 @@ class MangaVerseApp {
       if (counter) {
         counter.textContent = `Trang ${this.singlePageIndex + 1} / ${total}`;
       }
+
+      const singleFlipClass =
+        this.lastPageFlipDir === 'next'
+          ? 'flip-single-next'
+          : this.lastPageFlipDir === 'prev'
+          ? 'flip-single-prev'
+          : '';
+      this.lastPageFlipDir = '';
 
       canvas.innerHTML = `
         <div class="space-y-4">
@@ -3442,7 +3464,7 @@ class MangaVerseApp {
             </button>
           </div>
 
-          <div class="relative rounded-2xl overflow-hidden bg-slate-900 min-h-[480px] flex items-center justify-center" data-page-index="${this.singlePageIndex + 1}">
+          <div class="relative rounded-2xl overflow-hidden bg-slate-900 min-h-[480px] flex items-center justify-center ${singleFlipClass}" data-page-index="${this.singlePageIndex + 1}">
             ${
               pageObj.drmData
                 ? `<canvas
@@ -3961,6 +3983,7 @@ class MangaVerseApp {
       this.navigateAdjacentChapter(1);
       return;
     }
+    this.lastPageFlipDir = delta >= 0 ? 'next' : 'prev';
     this.singlePageIndex = next;
     this.renderReaderPages();
     window.scrollTo({ top: 0, behavior: 'smooth' });
