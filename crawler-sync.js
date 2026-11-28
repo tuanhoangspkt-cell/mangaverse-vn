@@ -1439,6 +1439,34 @@ if (require.main === module) {
       console.log(`   - Tổng số chương đã lưu: ${st.totalChapters}`);
       console.log('================================================================');
     })();
+  } else if (mode === 'nettruyen-hot') {
+    (async () => {
+      const targets = [
+        [`${NETTRUYEN_BASE}/tim-truyen?sort=10`, 'NetTruyen Top Hot Nhất Trang 1'],
+        [`${NETTRUYEN_BASE}/tim-truyen?sort=10&page=2`, 'NetTruyen Top Hot Nhất Trang 2'],
+        [`${NETTRUYEN_BASE}/tim-truyen?sort=10&page=3`, 'NetTruyen Top Hot Nhất Trang 3'],
+        [`${NETTRUYEN_BASE}/tim-truyen?sort=11`, 'NetTruyen Top Tháng Trang 1'],
+        [`${NETTRUYEN_BASE}/tim-truyen?sort=11&page=2`, 'NetTruyen Top Tháng Trang 2'],
+        [`${NETTRUYEN_BASE}/tim-truyen?sort=12`, 'NetTruyen Top Tuần'],
+        [`${NETTRUYEN_BASE}/`, 'NetTruyen Trang Chủ Mới Cập Nhật'],
+        [`${NETTRUYEN_BASE}/tim-truyen/manga-112`, 'NetTruyen Top Manga Nhật'],
+        [`${NETTRUYEN_BASE}/tim-truyen/manhwa-11400`, 'NetTruyen Top Manhwa Hàn'],
+        [`${NETTRUYEN_BASE}/tim-truyen/manhua`, 'NetTruyen Top Manhua Trung'],
+      ];
+      for (const [url, label] of targets) {
+        await syncEngine.syncNetTruyenPage(url, label).catch((e) =>
+          syncEngine.log(`⚠️ Lỗi ${label}: ${e.message}`)
+        );
+        syncEngine.saveDatabase();
+      }
+      const st = syncEngine.getStatus();
+      console.log('================================================================');
+      console.log(`🎉 KẾT QUẢ ĐỒNG BỘ NETTRUYEN HOT & TOP:`);
+      console.log(`   - Tổng số bộ truyện toàn DB: ${st.totalMangas}`);
+      console.log(`   - Tổng số chương đã lưu: ${st.totalChapters}`);
+      console.log(`   - Riêng kho NetTruyen: ${st.sourceCounts.nettruyen.mangas} bộ (${st.sourceCounts.nettruyen.chapters} chương)`);
+      console.log('================================================================');
+    })();
   } else if (mode === 'nettruyen-only') {
     (async () => {
       await syncEngine.syncNetTruyenPage(`${NETTRUYEN_BASE}/`, 'NetTruyen Trang Chủ Mới Cập Nhật');
