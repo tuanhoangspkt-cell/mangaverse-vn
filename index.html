@@ -49,8 +49,8 @@
        HEADER / NAVBAR
        ======================================================================== -->
   <header id="main-header" class="sticky top-0 z-50 backdrop-blur-xl bg-white/90 dark:bg-[#0b101d]/90 border-b border-slate-200/80 dark:border-slate-800/80 transition-colors">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6">
-      <div class="flex items-center justify-between h-16 gap-3">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6">
+      <div class="flex flex-wrap sm:flex-nowrap items-center justify-between py-2.5 sm:py-0 sm:h-16 gap-2 sm:gap-3">
 
         <!-- Brand Logo -->
         <div class="flex items-center gap-3">
@@ -101,7 +101,7 @@
         </nav>
 
         <!-- Search Bar (Live Autocomplete + Submit) -->
-        <div class="relative flex-1 max-w-md mx-1">
+        <div class="relative order-3 w-full sm:order-none sm:flex-1 sm:max-w-md mx-0 sm:mx-1">
           <form onsubmit="app.handleSearchSubmit(event)" class="relative">
             <input
               id="search-input"
@@ -269,70 +269,70 @@
             <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">Chọn Kho Truyện:</span>
           </div>
 
-          <div class="flex flex-wrap items-center gap-1.5 flex-1 sm:justify-end">
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap flex-1 sm:justify-end">
             <button
               type="button"
               data-source-btn="all_vi"
               onclick="app.setRepositorySource('all_vi')"
-              class="source-repo-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-gradient-to-r from-brand-500 to-rose-600 text-white shadow-md shadow-brand-500/25"
+              class="source-repo-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-gradient-to-r from-brand-500 to-rose-600 text-white shadow-md shadow-brand-500/25"
             >
-              ⚡ Tất Cả Kho Việt (Tổng Hợp 70K+)
+              ⚡ Tất Cả Kho Việt <span class="hidden sm:inline">(Tổng Hợp 70K+)</span>
             </button>
             <button
               type="button"
               data-source-btn="legends"
               onclick="app.setRepositorySource('legends')"
-              class="source-repo-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950"
+              class="source-repo-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition bg-amber-500/15 border border-amber-500/40 text-amber-600 dark:text-amber-300 hover:bg-amber-500 hover:text-slate-950"
             >
-              🏆 Huyền Thoại Song Ngữ (Blue Lock, Kindaichi, Đầu Bếp, Itto, Slam Dunk...)
+              🏆 Huyền Thoại Song Ngữ <span class="hidden md:inline">(Blue Lock, Kindaichi, Đầu Bếp, Itto, Slam Dunk...)</span>
             </button>
             <button
               type="button"
               data-source-btn="nettruyen"
               onclick="app.setRepositorySource('nettruyen')"
-              class="source-repo-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-emerald-500"
+              class="source-repo-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-emerald-500"
             >
-              🟢 NetTruyen • NhatTruyen (35K+)
+              🟢 NetTruyen <span class="hidden sm:inline">• NhatTruyen (35K+)</span>
             </button>
             <button
               type="button"
               data-source-btn="otruyen_tqq"
               onclick="app.setRepositorySource('otruyen_tqq')"
-              class="source-repo-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-sky-500"
+              class="source-repo-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-sky-500"
             >
-              🔵 OTruyen • TruyenQQ (25K+)
+              🔵 OTruyen • TruyenQQ <span class="hidden sm:inline">(25K+)</span>
             </button>
             <button
               type="button"
               data-source-btn="cuutruyen"
               onclick="app.setRepositorySource('cuutruyen')"
-              class="source-repo-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-purple-500"
+              class="source-repo-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-purple-500"
             >
-              🟣 Cứu Truyện VN (5.1K HD)
+              🟣 Cứu Truyện <span class="hidden sm:inline">VN (5.1K HD)</span>
             </button>
             <button
               type="button"
               data-source-btn="mangadex_vi"
               onclick="app.setRepositorySource('mangadex_vi')"
-              class="source-repo-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-orange-500"
+              class="source-repo-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-orange-500"
             >
-              🟠 MangaDex Việt (6.7K+)
+              🟠 MangaDex Việt <span class="hidden sm:inline">(6.7K+)</span>
             </button>
             <button
               type="button"
               data-source-btn="synced_db"
               onclick="app.setRepositorySource('synced_db')"
-              class="source-repo-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-emerald-500"
+              class="source-repo-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-emerald-500"
             >
-              📦 Đã Đồng Bộ (122.9K+ Chap)
+              📦 Đã Đồng Bộ <span class="hidden sm:inline">(122.9K+ Chap)</span>
             </button>
             <button
               type="button"
               data-source-btn="mangadex_en"
               onclick="app.setRepositorySource('mangadex_en')"
-              class="source-repo-btn px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-indigo-500"
+              class="source-repo-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition bg-slate-100 dark:bg-slate-800/90 text-slate-700 dark:text-slate-300 hover:border-indigo-500"
             >
-              🇬🇧 Quốc Tế (75K+)
+              🇬🇧 Quốc Tế <span class="hidden sm:inline">(75K+)</span>
             </button>
           </div>
         </div>
@@ -717,7 +717,7 @@
           </div>
 
           <!-- Right: Quality, Auto-Scroll, Reader Settings & Fullscreen -->
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1 sm:gap-1.5">
             <!-- Page Counter Badge -->
             <span id="reader-page-counter" class="hidden md:inline-flex items-center px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-[11px] font-semibold text-slate-300">
               0 trang
@@ -958,7 +958,7 @@
       </div>
 
       <!-- Reader Bottom Chapter Navigation Footer -->
-      <div class="max-w-3xl w-full mx-auto px-4 py-10 space-y-5 text-center">
+      <div class="max-w-3xl w-full mx-auto px-4 pt-8 pb-24 sm:py-10 space-y-5 text-center">
         <div class="p-5 rounded-2xl bg-[#111827] border border-slate-800 space-y-4">
           <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Bạn đã đọc hết <span id="reader-footer-chapter-name" class="text-brand-400">chương này</span></p>
           <div class="flex flex-wrap items-center justify-center gap-3">
@@ -997,8 +997,8 @@
         </div>
       </div>
 
-      <!-- Floating Bottom-Right Mini Reader Dock -->
-      <div class="fixed bottom-5 right-5 z-40 flex items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 shadow-2xl">
+      <!-- Floating Bottom-Right Mini Reader Dock (Desktop/Tablet) -->
+      <div class="hidden sm:flex fixed bottom-5 right-5 z-40 items-center gap-1.5 p-1.5 rounded-2xl bg-slate-900/90 backdrop-blur-xl border border-slate-700/80 shadow-2xl">
         <button
           onclick="app.navigateAdjacentChapter(-1)"
           title="Chương trước"
@@ -1020,6 +1020,49 @@
         >
           Sau ›
         </button>
+      </div>
+
+      <!-- Mobile Bottom Reader Navigation Bar (One-handed thumb bar) -->
+      <div
+        id="mobile-reader-bottom-bar"
+        class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800/90 px-2 pt-2 shadow-2xl"
+        style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));"
+      >
+        <div class="grid grid-cols-5 gap-1.5 items-center max-w-lg mx-auto">
+          <button
+            onclick="app.navigateAdjacentChapter(-1)"
+            class="flex items-center justify-center gap-1 py-2.5 px-1.5 rounded-xl bg-slate-800 active:scale-95 text-white text-[11px] font-bold transition"
+          >
+            <span>◀ Trước</span>
+          </button>
+          <button
+            onclick="app.toggleDoublePageMode()"
+            title="Chế độ 2 trang sách"
+            class="flex items-center justify-center gap-1 py-2.5 px-1.5 rounded-xl bg-slate-800/90 active:scale-95 text-slate-200 text-[11px] font-bold transition"
+          >
+            <span>📖 2 Trang</span>
+          </button>
+          <button
+            onclick="app.toggleTranslateDrawer()"
+            title="Dịch chương"
+            class="flex items-center justify-center gap-1 py-2.5 px-1.5 rounded-xl bg-indigo-500/20 border border-indigo-500/40 active:scale-95 text-indigo-300 text-[11px] font-bold transition"
+          >
+            <span>🌐 Dịch</span>
+          </button>
+          <button
+            onclick="app.toggleReaderSettings()"
+            title="Cài đặt đọc"
+            class="flex items-center justify-center py-2.5 px-1.5 rounded-xl bg-slate-800/90 active:scale-95 text-slate-200 text-xs font-bold transition"
+          >
+            <span>⚙️</span>
+          </button>
+          <button
+            onclick="app.navigateAdjacentChapter(1)"
+            class="flex items-center justify-center gap-1 py-2.5 px-1.5 rounded-xl bg-brand-500 active:scale-95 text-white text-[11px] font-bold transition"
+          >
+            <span>Sau ▶</span>
+          </button>
+        </div>
       </div>
 
     </div>

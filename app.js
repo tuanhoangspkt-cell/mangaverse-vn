@@ -3355,7 +3355,7 @@ class MangaVerseApp {
                 data-translate-btn="${pIdx}"
                 class="absolute top-2.5 right-2.5 z-20 px-2 py-1 rounded-xl bg-slate-950/80 hover:bg-indigo-600 border border-indigo-400/40 text-indigo-200 hover:text-white text-[10px] font-bold shadow-md backdrop-blur transition"
               >
-                🌐 Dịch trang ${pIdx + 1}
+                🌐 <span class="hidden sm:inline">Dịch trang ${pIdx + 1}</span><span class="sm:hidden">Dịch</span>
               </button>
               <div
                 onclick="app.changeSinglePage(${clickDelta})"
@@ -3404,7 +3404,7 @@ class MangaVerseApp {
 
           <!-- Open Book 2-Page Spread Container -->
           <div class="book-spread-stage">
-            <div class="book-spread-container grid grid-cols-1 md:grid-cols-2 gap-0 rounded-2xl overflow-hidden border-2 border-slate-800 bg-[#070b14]">
+            <div class="book-spread-container grid grid-cols-1 sm:grid-cols-2 gap-0 rounded-2xl overflow-hidden border-2 border-slate-800 bg-[#070b14]">
               ${renderBookSlot(leftSlot, 'left')}
               ${renderBookSlot(rightSlot, 'right')}
             </div>
@@ -3531,7 +3531,7 @@ class MangaVerseApp {
             data-translate-btn="${idx}"
             class="absolute top-2.5 right-2.5 z-20 px-2.5 py-1 rounded-xl bg-slate-950/75 hover:bg-indigo-600 border border-indigo-400/40 text-indigo-200 hover:text-white text-[11px] font-bold shadow-md backdrop-blur transition"
           >
-            🌐 Dịch trang ${idx + 1}
+            🌐 <span class="hidden sm:inline">Dịch trang ${idx + 1}</span><span class="sm:hidden">Dịch</span>
           </button>
           <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded bg-slate-950/60 text-[10px] text-slate-400 pointer-events-none">
             ${idx + 1}/${total}

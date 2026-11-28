@@ -18,6 +18,16 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  overflow-x: hidden;
+}
+
+button, select, a, input {
+  touch-action: manipulation;
 }
 
 body {
