@@ -219,6 +219,9 @@ class MangaVerseApp {
           e.preventDefault();
           if (this.readerPrefs.mode === 'single') {
             this.changeSinglePage(-1);
+          } else if (this.readerPrefs.mode === 'double') {
+            const step = this.readerPrefs.bookDirection === 'rtl' ? 2 : -2;
+            this.changeSinglePage(step);
           } else {
             this.navigateAdjacentChapter(-1);
           }
@@ -226,6 +229,9 @@ class MangaVerseApp {
           e.preventDefault();
           if (this.readerPrefs.mode === 'single') {
             this.changeSinglePage(1);
+          } else if (this.readerPrefs.mode === 'double') {
+            const step = this.readerPrefs.bookDirection === 'rtl' ? -2 : 2;
+            this.changeSinglePage(step);
           } else {
             this.navigateAdjacentChapter(1);
           }
@@ -3277,6 +3283,134 @@ class MangaVerseApp {
 
     const useHd = !!this.readerPrefs.hdQuality;
 
+    // ====================================================================
+    // DOUBLE-PAGE BOOK SPREAD MODE (MỞ SÁCH 2 TRANG SONG SONG)
+    // ====================================================================
+    if (this.readerPrefs.mode === 'double') {
+      // Align index to even boundary (0, 2, 4...)
+      const leftBaseIdx = Math.max(0, Math.min(total - 1, this.singlePageIndex - (this.singlePageIndex % 2)));
+      this.singlePageIndex = leftBaseIdx;
+
+      const p1 = this.currentChapterPages[leftBaseIdx];
+      const p2 = leftBaseIdx + 1 < total ? this.currentChapterPages[leftBaseIdx + 1] : null;
+      const isRtl = (this.readerPrefs.bookDirection || 'rtl') === 'rtl';
+
+      // In Manga (RTL): newer page (p2) sits on LEFT, earlier page (p1) sits on RIGHT
+      const leftSlot = isRtl ? { pageObj: p2, idx: leftBaseIdx + 1 } : { pageObj: p1, idx: leftBaseIdx };
+      const rightSlot = isRtl ? { pageObj: p1, idx: leftBaseIdx } : { pageObj: p2, idx: leftBaseIdx + 1 };
+
+      if (counter) {
+        counter.textContent = p2 ? `Trang ${leftBaseIdx + 1}–${leftBaseIdx + 2} / ${total}` : `Trang ${leftBaseIdx + 1} / ${total}`;
+      }
+
+      const renderBookSlot = (slot, side) => {
+        if (!slot.pageObj) {
+          return `<div class="hidden md:flex items-center justify-center bg-[#0b101d] text-slate-600 text-xs font-semibold min-h-[520px] select-none">Hết chương</div>`;
+        }
+        const pg = slot.pageObj;
+        const pIdx = slot.idx;
+        const activeUrl = useHd ? pg.hdUrl || pg.saverUrl : pg.saverUrl;
+        const fallbackUrl = useHd ? pg.saverUrl : pg.hdUrl || pg.saverUrl;
+        const spineShadow =
+          side === 'left'
+            ? 'box-shadow: inset -18px 0 28px -14px rgba(0,0,0,0.65);'
+            : 'box-shadow: inset 18px 0 28px -14px rgba(0,0,0,0.65);';
+        const clickDelta = side === 'left' ? (isRtl ? 2 : -2) : (isRtl ? -2 : 2);
+
+        return `
+          <div
+            class="reader-page-wrapper relative bg-[#0b101d] flex flex-col items-center justify-center overflow-hidden min-h-[420px]"
+            style="${spineShadow}"
+            data-page-index="${pIdx + 1}"
+          >
+            <div class="relative w-full h-full flex items-center justify-center">
+              ${
+                pg.drmData
+                  ? `<canvas
+                      data-drm-url="${this.escapeAttr(activeUrl)}"
+                      data-drm-code="${this.escapeAttr(pg.drmData)}"
+                      class="reader-page-img max-h-[85vh] w-auto object-contain mx-auto"
+                    ></canvas>`
+                  : `<img
+                      src="${this.escapeAttr(activeUrl)}"
+                      alt="Trang ${pIdx + 1}"
+                      class="reader-page-img max-h-[85vh] w-auto object-contain mx-auto"
+                      onerror="app.handlePageImageError(this, '${this.escapeAttr(fallbackUrl || '')}', ${pIdx + 1})"
+                    />`
+              }
+              <div class="translation-overlay-layer absolute inset-0 pointer-events-none overflow-hidden"></div>
+              <button
+                type="button"
+                onclick="event.stopPropagation(); app.translateReaderPage(${pIdx})"
+                data-translate-btn="${pIdx}"
+                class="absolute top-2.5 right-2.5 z-20 px-2 py-1 rounded-xl bg-slate-950/80 hover:bg-indigo-600 border border-indigo-400/40 text-indigo-200 hover:text-white text-[10px] font-bold shadow-md backdrop-blur transition"
+              >
+                🌐 Dịch trang ${pIdx + 1}
+              </button>
+              <div
+                onclick="app.changeSinglePage(${clickDelta})"
+                title="${clickDelta > 0 ? 'Lật trang tiếp theo' : 'Lật về trang trước'}"
+                class="absolute inset-0 z-10 cursor-pointer"
+              ></div>
+              <span class="absolute bottom-2 ${side === 'left' ? 'left-2.5' : 'right-2.5'} z-20 px-2 py-0.5 rounded bg-slate-950/75 text-[10px] font-bold text-slate-300 pointer-events-none">
+                Trang ${pIdx + 1}
+              </span>
+            </div>
+            <div id="translation-sub-${pIdx}" class="hidden w-full bg-[#0f172a] border-t border-indigo-500/30 p-2.5 text-xs text-slate-200 space-y-1.5 z-20"></div>
+          </div>
+        `;
+      };
+
+      canvas.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 px-3.5 py-2.5 rounded-2xl text-xs">
+            <button
+              onclick="app.changeSinglePage(-2)"
+              class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-brand-500 font-bold transition"
+            >
+              ← Lật trang trước
+            </button>
+
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-200">
+                📖 Đang mở: <strong class="text-brand-400">${p2 ? `${leftBaseIdx + 1} – ${leftBaseIdx + 2}` : `${leftBaseIdx + 1}`}</strong> / ${total}
+              </span>
+              <button
+                onclick="app.toggleBookDirection()"
+                title="Đổi chiều lật trang sách (Manga Nhật Phải→Trái hoặc Truyện thường Trái→Phải)"
+                class="px-2.5 py-1 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 hover:bg-indigo-500 hover:text-white font-bold transition"
+              >
+                ${isRtl ? '⇄ Manga: Phải → Trái' : '⇄ Sách: Trái → Phải'}
+              </button>
+            </div>
+
+            <button
+              onclick="app.changeSinglePage(2)"
+              class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-brand-500 font-bold transition"
+            >
+              Lật trang sau →
+            </button>
+          </div>
+
+          <!-- Open Book 2-Page Spread Container -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-0 rounded-2xl overflow-hidden border-2 border-slate-800 shadow-2xl bg-[#070b14]">
+            ${renderBookSlot(leftSlot, 'left')}
+            ${renderBookSlot(rightSlot, 'right')}
+          </div>
+        </div>
+      `;
+
+      this.initDrmCanvases();
+      [leftSlot, rightSlot].forEach((slot) => {
+        if (!slot.pageObj) return;
+        const activeUrl = useHd ? slot.pageObj.hdUrl || slot.pageObj.saverUrl : slot.pageObj.saverUrl;
+        if (this.pageTranslations.has(activeUrl)) {
+          this.renderPageTranslationResult(slot.idx, this.pageTranslations.get(activeUrl));
+        }
+      });
+      return;
+    }
+
     if (this.readerPrefs.mode === 'single') {
       const pageObj = this.currentChapterPages[this.singlePageIndex] || this.currentChapterPages[0];
       const activeUrl = useHd ? pageObj.hdUrl || pageObj.saverUrl : pageObj.saverUrl;
@@ -3509,7 +3643,7 @@ class MangaVerseApp {
         bubbles = j.data?.bubbles || [];
       } else {
         let ocrSpaceDone = false;
-        if (mode === 'ocrspace') {
+        if (mode === 'ocrspace' && !this.ocrSpaceRateLimited) {
           try {
             this.setTranslateStatus(`⚡ OCR.space Engine đang quét & dịch trang ${pageIdx + 1}...`);
             const res = await fetch(`${API_BASE}/translate-ocr-space`, {
@@ -3524,6 +3658,9 @@ class MangaVerseApp {
             if (res.ok && j.status === 'success' && Array.isArray(j.data?.bubbles)) {
               bubbles = j.data.bubbles;
               ocrSpaceDone = true;
+            } else if (String(j.message || '').includes('429')) {
+              this.ocrSpaceRateLimited = true;
+              setTimeout(() => { this.ocrSpaceRateLimited = false; }, 180000);
             }
           } catch (_) {}
         }
@@ -3886,6 +4023,7 @@ class MangaVerseApp {
   loadReaderPrefs() {
     return this.loadFromStorage(STORAGE_KEYS.READER_PREFS, {
       mode: 'vertical',
+      bookDirection: 'rtl', // 'rtl' (Manga) | 'ltr' (Western/Manhwa)
       width: '800px',
       seamless: true,
       brightness: 100,
@@ -3901,7 +4039,7 @@ class MangaVerseApp {
   applyReaderPrefsToUI() {
     const canvas = document.getElementById('reader-canvas');
     if (canvas) {
-      canvas.style.maxWidth = this.readerPrefs.width;
+      canvas.style.maxWidth = this.readerPrefs.mode === 'double' ? '1360px' : this.readerPrefs.width;
       canvas.classList.toggle('reader-gap-seamless', !!this.readerPrefs.seamless);
       canvas.classList.toggle('reader-gap-normal', !this.readerPrefs.seamless);
     }
@@ -3934,15 +4072,49 @@ class MangaVerseApp {
 
     const vertBtn = document.getElementById('mode-vertical-btn');
     const singleBtn = document.getElementById('mode-single-btn');
-    if (vertBtn && singleBtn) {
-      const isVert = this.readerPrefs.mode === 'vertical';
-      vertBtn.className = `px-3 py-2 rounded-xl font-semibold border ${
-        isVert ? 'border-brand-500 bg-brand-500/20 text-brand-300' : 'border-slate-700 bg-slate-800 text-slate-300'
-      }`;
-      singleBtn.className = `px-3 py-2 rounded-xl font-semibold border ${
-        !isVert ? 'border-brand-500 bg-brand-500/20 text-brand-300' : 'border-slate-700 bg-slate-800 text-slate-300'
+    const doubleBtn = document.getElementById('mode-double-btn');
+    const quickDoubleBtn = document.getElementById('reader-double-toggle-btn');
+
+    const mode = this.readerPrefs.mode;
+    if (vertBtn) {
+      vertBtn.className = `px-2 py-2 rounded-xl font-semibold border ${
+        mode === 'vertical' ? 'border-brand-500 bg-brand-500/20 text-brand-300' : 'border-slate-700 bg-slate-800 text-slate-300'
       }`;
     }
+    if (singleBtn) {
+      singleBtn.className = `px-2 py-2 rounded-xl font-semibold border ${
+        mode === 'single' ? 'border-brand-500 bg-brand-500/20 text-brand-300' : 'border-slate-700 bg-slate-800 text-slate-300'
+      }`;
+    }
+    if (doubleBtn) {
+      doubleBtn.className = `px-2 py-2 rounded-xl font-semibold border ${
+        mode === 'double' ? 'border-brand-500 bg-brand-500/20 text-brand-300' : 'border-slate-700 bg-slate-800 text-slate-300'
+      }`;
+    }
+    if (quickDoubleBtn) {
+      quickDoubleBtn.className = `px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center gap-1 transition ${
+        mode === 'double'
+          ? 'bg-brand-500 border-brand-500 text-white shadow-md shadow-brand-500/25'
+          : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-200'
+      }`;
+    }
+  }
+
+  toggleDoublePageMode() {
+    const nextMode = this.readerPrefs.mode === 'double' ? 'vertical' : 'double';
+    this.setReaderMode(nextMode);
+    this.showToast(nextMode === 'double' ? '📖 Đã bật chế độ Mở Sách 2 Trang song song!' : '📜 Đã chuyển về chế độ Cuộn Dọc');
+  }
+
+  toggleBookDirection() {
+    this.readerPrefs.bookDirection = (this.readerPrefs.bookDirection || 'rtl') === 'rtl' ? 'ltr' : 'rtl';
+    this.saveReaderPrefs();
+    this.renderReaderPages();
+    this.showToast(
+      this.readerPrefs.bookDirection === 'rtl'
+        ? '📖 Chiều lật sách: Phải → Trái (Chuẩn Manga Nhật)'
+        : '📖 Chiều lật sách: Trái → Phải (Chuẩn Truyện thường)'
+    );
   }
 
   toggleReaderSettings() {
