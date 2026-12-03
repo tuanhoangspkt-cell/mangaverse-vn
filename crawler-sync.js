@@ -1242,7 +1242,9 @@ class MangaCrawlerSyncEngine {
               thumb_url: item.rawThumb ? `/api/img?url=${encodeURIComponent(item.rawThumb)}` : '',
               updatedAt: new Date().toISOString(),
               author: ['NetTruyen'],
-              category: [{ id: 'manga', name: 'Truyện Việt • NetTruyen', slug: 'manga' }],
+              category: url.includes('sports')
+                ? [{ id: 'sports', name: 'Thể Thao', slug: 'the-thao' }, { id: 'manga', name: 'Truyện Việt • NetTruyen', slug: 'manga' }]
+                : [{ id: 'manga', name: 'Truyện Việt • NetTruyen', slug: 'manga' }],
               content: `Bộ truyện ${item.name} đã được đồng bộ đầy đủ ${chapters.length} chương Tiếng Việt từ kho NetTruyen / NhatTruyen.`,
               chaptersCount: chapters.length,
               chaptersLatest: [latestChap],
@@ -1256,6 +1258,94 @@ class MangaCrawlerSyncEngine {
 
             this.state.progressCurrent++;
             this.state.lastSyncedComic = `${item.name} (${chapters.length} chương)`;
+          } catch (_) {
+            this.state.progressCurrent++;
+          }
+        })
+      );
+    }
+  }
+
+  async syncMangaDexSportsTop(limit = 60) {
+    const SPORTS_TAG = '69964a64-2f90-4d33-beeb-f3ed2875eb4c';
+    this.state.phase = `Đang quét Top ${limit} Manga Thể Thao (VI + EN) trên MangaDex...`;
+    const listUrl = `${MANGADEX_API}/manga?includedTags[]=${SPORTS_TAG}&order[followedCount]=desc&limit=${Math.min(limit, 100)}&includes[]=cover_art&includes[]=author&contentRating[]=safe&contentRating[]=suggestive`;
+    const res = await fetchWithTimeout(listUrl, { headers: { 'User-Agent': API_UA } });
+    const json = await res.json();
+    const list = json?.data || [];
+    this.log(`⚽ [MangaDex Top Sports] Tìm thấy ${list.length} siêu phẩm thể thao. Bắt đầu đồng bộ chương VI + EN...`);
+    this.state.progressTotal += list.length;
+
+    // Skip ones already synced as legends with same mdId
+    const existingMdIds = new Set();
+    for (const m of Object.values(this.db.mangas)) {
+      if (m.isLegend && m.mdId) existingMdIds.add(m.mdId);
+    }
+
+    const BATCH_SIZE = 3;
+    for (let i = 0; i < list.length; i += BATCH_SIZE) {
+      if (i > 0) await new Promise((r) => setTimeout(r, 350));
+      const batch = list.slice(i, i + BATCH_SIZE);
+      await Promise.allSettled(
+        batch.map(async (m) => {
+          try {
+            if (existingMdIds.has(m.id)) {
+              this.state.progressCurrent++;
+              return;
+            }
+            const mdData = await this.crawlMangaDexComicFull(m.id, false).catch(() => null);
+            if (!mdData) {
+              this.state.progressCurrent++;
+              return;
+            }
+            const attr = m.attributes || {};
+            const title = attr.title?.vi || attr.title?.en || Object.values(attr.title || {})[0] || m.id;
+            const servers = [];
+            if (mdData.viChaps.length > 0) {
+              servers.push({
+                server_name: `🟠 Tiếng Việt • MangaDex (${mdData.viChaps.length} chương)`,
+                server_data: mdData.viChaps,
+              });
+            }
+            if (mdData.enChaps.length > 0) {
+              servers.push({
+                server_name: `🇬🇧 English • MangaDex (${mdData.enChaps.length} chương)`,
+                server_data: mdData.enChaps,
+              });
+            }
+            if (servers.length === 0) {
+              this.state.progressCurrent++;
+              return;
+            }
+
+            const primaryChaps = mdData.viChaps.length > 0 ? mdData.viChaps : mdData.enChaps;
+            const totalChaps = mdData.viChaps.length + mdData.enChaps.length;
+            const latestChap = primaryChaps[primaryChaps.length - 1] || primaryChaps[0];
+            const fullId = `md-${m.id}`;
+
+            this.db.mangas[fullId] = {
+              _id: fullId,
+              slug: fullId,
+              isFullDetailLoaded: true,
+              mdId: m.id,
+              source_id: mdData.viChaps.length > 0 ? 'mangadex' : 'mangadex_en',
+              source_name: mdData.viChaps.length > 0 ? '🟠 MangaDex VN' : '🇬🇧 MangaDex EN',
+              name: title,
+              origin_name: [],
+              origin_code: 'ja',
+              origin_label: mdData.viChaps.length > 0 ? '🟠 MangaDex VN' : '🇬🇧 MangaDex EN',
+              status: mdData.status || 'ongoing',
+              thumb_url: mdData.rawCover ? `/api/img?url=${encodeURIComponent(mdData.rawCover)}` : '',
+              updatedAt: new Date().toISOString(),
+              author: mdData.authors?.length ? mdData.authors : ['MangaDex'],
+              category: [{ id: 'sports', name: 'Thể Thao', slug: 'the-thao' }],
+              content: mdData.description || `Manga thể thao ${title} (đã đồng bộ ${totalChaps} chương VI + EN).`,
+              chaptersCount: primaryChaps.length,
+              chaptersLatest: latestChap ? [latestChap] : [],
+              chapters: servers,
+            };
+            this.state.progressCurrent++;
+            this.state.lastSyncedComic = `${title} (${totalChaps} chương)`;
           } catch (_) {
             this.state.progressCurrent++;
           }
@@ -1437,6 +1527,36 @@ if (require.main === module) {
       console.log(`🎉 KẾT QUẢ ĐỒNG BỘ HOÀNG PHI HỒNG • PHONG VÂN • TỨ ĐẠI DANH BỘ & KIẾM HIỆP:`);
       console.log(`   - Tổng số bộ truyện: ${st.totalMangas}`);
       console.log(`   - Tổng số chương đã lưu: ${st.totalChapters}`);
+      console.log('================================================================');
+    })();
+  } else if (mode === 'sports') {
+    (async () => {
+      syncEngine.state.isRunning = true;
+      const ntSports = [
+        [`${NETTRUYEN_BASE}/tim-truyen/sports?sort=10`, 'NetTruyen Thể Thao Hot Trang 1'],
+        [`${NETTRUYEN_BASE}/tim-truyen/sports?sort=10&page=2`, 'NetTruyen Thể Thao Hot Trang 2'],
+        [`${NETTRUYEN_BASE}/tim-truyen/sports?sort=10&page=3`, 'NetTruyen Thể Thao Hot Trang 3'],
+        [`${NETTRUYEN_BASE}/tim-truyen/sports?sort=10&page=4`, 'NetTruyen Thể Thao Hot Trang 4'],
+        [`${NETTRUYEN_BASE}/tim-truyen/sports?sort=10&page=5`, 'NetTruyen Thể Thao Hot Trang 5'],
+        [`${NETTRUYEN_BASE}/tim-truyen/sports`, 'NetTruyen Thể Thao Mới Cập Nhật'],
+      ];
+      for (const [url, label] of ntSports) {
+        await syncEngine.syncNetTruyenPage(url, label).catch((e) =>
+          syncEngine.log(`⚠️ Lỗi ${label}: ${e.message}`)
+        );
+        syncEngine.saveDatabase();
+      }
+      await syncEngine.syncMangaDexSportsTop(60).catch((e) =>
+        syncEngine.log(`⚠️ Lỗi MangaDex Sports: ${e.message}`)
+      );
+      syncEngine.state.isRunning = false;
+      syncEngine.saveDatabase();
+      const st = syncEngine.getStatus();
+      console.log('================================================================');
+      console.log(`⚽ KẾT QUẢ ĐỒNG BỘ MANGA THỂ THAO (TIẾNG VIỆT + TIẾNG ANH):`);
+      console.log(`   - Tổng số bộ truyện toàn DB: ${st.totalMangas}`);
+      console.log(`   - Tổng số chương đã lưu: ${st.totalChapters}`);
+      console.log(`   - NetTruyen: ${st.sourceCounts.nettruyen.mangas} bộ (${st.sourceCounts.nettruyen.chapters} chương)`);
       console.log('================================================================');
     })();
   } else if (mode === 'nettruyen-hot') {
